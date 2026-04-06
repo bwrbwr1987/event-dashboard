@@ -597,8 +597,17 @@ async function call(params, method='GET', body=null) {
   return r.json();
 }
 async function post(body) {
-  const r = await fetch(API, {method:'POST',body:JSON.stringify(body),
-    headers:{'Content-Type':'application/json'}});
+  // ใช้ GET แทน POST เพื่อแก้ปัญหา CORS
+  const action = body.action || '';
+  const params = new URLSearchParams();
+  params.set('action', action === 'create_event' ? 'create_event_get' :
+                        action === 'update_event' ? 'update_event_get' : action);
+  Object.entries(body).forEach(([k,v]) => {
+    if(k === 'action') return;
+    if(typeof v === 'object') params.set(k, JSON.stringify(v));
+    else params.set(k, v);
+  });
+  const r = await fetch(API + '?' + params.toString());
   return r.json();
 }
 
