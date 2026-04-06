@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Registration Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Variables ── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070b14;--s1:#0c1220;--s2:#111827;--s3:#1e293b;--bd:#1e293b;--bd2:#263348;
+  --acc:#6366f1;--acc2:#8b5cf6;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;
+  --text:#e2e8f0;--muted:#64748b;--dim:#374151;--r:14px
+}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── Grid Background ── */
+body::before{content:'';position:fixed;inset:0;z-index:0;
+  background-image:linear-gradient(rgba(99,102,241,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(99,102,241,.025) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none}
+
+/* ── Layout ── */
+.app{display:flex;min-height:100vh;position:relative;z-index:1}
+
+/* ── Sidebar ── */
+.sidebar{width:220px;background:var(--s1);border-right:1px solid var(--bd);
+  display:flex;flex-direction:column;position:fixed;height:100vh;top:0;left:0;
+  transition:transform .3s}
+.logo{padding:24px 20px 20px;border-bottom:1px solid var(--bd)}
+.logo-icon{width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.logo h2{font-size:14px;font-weight:800;color:#f1f5f9;letter-spacing:.5px}
+.logo p{font-size:11px;color:var(--muted);margin-top:2px}
+nav{padding:12px 0;flex:1;overflow-y:auto}
+.nav-section{padding:8px 20px 4px;font-size:10px;text-transform:uppercase;
+  letter-spacing:1.5px;color:var(--dim);font-weight:700}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;
+  color:var(--muted);cursor:pointer;transition:all .2s;font-size:13px;font-weight:600;
+  border-left:3px solid transparent;user-select:none}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.nav-item.active{color:#a5b4fc;background:rgba(99,102,241,.08);border-left-color:var(--acc)}
+.nav-item .ni{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--acc);color:#fff;border-radius:10px;
+  padding:1px 7px;font-size:10px;font-weight:700}
+
+.sidebar-foot{padding:16px 20px;border-top:1px solid var(--bd)}
+.live-pill{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── Main ── */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--s1);border-bottom:1px solid var(--bd);
+  padding:0 28px;height:56px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50}
+.topbar h1{font-size:15px;font-weight:800;color:#f1f5f9;flex:1}
+.content{padding:24px 28px;flex:1}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;
+  border:none;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:700;
+  transition:all .2s;white-space:nowrap}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn-acc{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--bd2);color:var(--text)}
+.btn-outline:hover{background:var(--s3)}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-amber{background:var(--amber);color:#000}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+
+/* ── Cards ── */
+.card{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:20px}
+.card-title{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin-bottom:14px}
+
+/* ── KPI Grid ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);
+  padding:18px 20px;position:relative;overflow:hidden;transition:border .2s}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi.k1::after{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.kpi.k2::after{background:linear-gradient(90deg,var(--green),#059669)}
+.kpi.k3::after{background:linear-gradient(90deg,var(--amber),#d97706)}
+.kpi.k4::after{background:linear-gradient(90deg,var(--blue),#2563eb)}
+.kpi-ico{font-size:20px;margin-bottom:8px}
+.kpi-num{font-size:36px;font-weight:800;font-family:'IBM Plex Mono',monospace;line-height:1;margin-bottom:4px}
+.kpi-lbl{font-size:12px;color:var(--muted)}
+.kpi-sub{font-size:11px;margin-top:6px}
+.kpi.k1 .kpi-num{color:#a5b4fc}
+.kpi.k2 .kpi-num{color:var(--green)}
+.kpi.k3 .kpi-num{color:var(--amber)}
+.kpi.k4 .kpi-num{color:var(--blue)}
+
+/* ── Charts Area ── */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.chart-full{grid-column:1/-1}
+.chart-box{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:20px}
+canvas{width:100%!important}
+
+/* ── Breakdown cards ── */
+.breakdown-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:20px}
+.bd-card{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:18px}
+.bd-title{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px}
+.bd-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.bd-label{font-size:13px;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-bar-wrap{width:90px;height:6px;background:var(--bd);border-radius:3px;flex-shrink:0}
+.bd-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width 1s ease}
+.bd-cnt{font-size:12px;color:var(--muted);font-family:'IBM Plex Mono',monospace;flex-shrink:0;min-width:32px;text-align:right}
+.bd-pct{font-size:11px;color:var(--dim);flex-shrink:0;min-width:32px;text-align:right}
+
+/* ── Table ── */
+.tbl-wrap{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+.tbl-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bd)}
+.tbl-head h3{font-size:14px;font-weight:700;color:#f1f5f9}
+.filter-tabs{display:flex;gap:4px}
+.ft{padding:5px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;
+  color:var(--muted);transition:all .2s;border:1px solid transparent}
+.ft:hover{color:var(--text)}
+.ft.on{background:rgba(99,102,241,.15);color:#a5b4fc;border-color:rgba(99,102,241,.25)}
+.srch{display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--bd);
+  border-radius:10px;padding:7px 12px}
+.srch input{background:none;border:none;color:var(--text);font-family:'Sarabun',sans-serif;font-size:13px;outline:none;width:160px}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--s1)}
+th{padding:10px 16px;text-align:left;font-size:11px;text-transform:uppercase;
+  letter-spacing:.8px;color:var(--muted);font-weight:700}
+td{padding:12px 16px;font-size:13px;border-top:1px solid var(--bd)}
+tr:hover td{background:rgba(255,255,255,.015)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.b-green{background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.b-amber{background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.b-blue{background:rgba(59,130,246,.1);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+.b-red{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)}
+
+/* ── Event List ── */
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:24px}
+.ev-card{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);
+  padding:18px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.ev-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.ev-card.active-ev::before{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.ev-card.draft-ev::before{background:var(--dim)}
+.ev-card.closed-ev::before{background:var(--red)}
+.ev-card:hover{border-color:var(--bd2);transform:translateY(-2px)}
+.ev-name{font-size:15px;font-weight:800;color:#f1f5f9;margin-bottom:6px}
+.ev-meta{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.ev-stats{display:flex;gap:12px}
+.ev-stat{text-align:center}
+.ev-stat-n{font-size:20px;font-weight:800;font-family:'IBM Plex Mono',monospace}
+.ev-stat-l{font-size:10px;color:var(--muted);margin-top:1px}
+
+/* ── Event Builder / Form ── */
+.builder-grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;
+  display:block;text-transform:uppercase;letter-spacing:.8px}
+.form-input,.form-textarea,.form-select{width:100%;background:var(--s1);border:1px solid var(--bd);
+  color:var(--text);padding:10px 14px;border-radius:10px;font-family:'Sarabun',sans-serif;
+  font-size:14px;outline:none;transition:border .2s}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--acc)}
+.form-textarea{resize:vertical;min-height:80px}
+.form-select option{background:var(--s2);color:var(--text)}
+
+/* Field builder */
+.field-list{display:flex;flex-direction:column;gap:8px}
+.field-item{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;
+  display:flex;align-items:center;gap:10px;transition:border .2s}
+.field-item:hover{border-color:var(--bd2)}
+.field-drag{color:var(--dim);cursor:grab;font-size:16px;flex-shrink:0}
+.field-info{flex:1;min-width:0}
+.field-name{font-size:13px;font-weight:700;color:#f1f5f9}
+.field-type-tag{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
+.field-required{color:var(--red);font-size:11px;margin-left:4px}
+.field-actions{display:flex;gap:6px;flex-shrink:0}
+.icon-btn{background:none;border:none;cursor:pointer;padding:4px 6px;border-radius:6px;
+  color:var(--muted);font-size:14px;transition:all .2s}
+.icon-btn:hover{background:var(--bd);color:var(--text)}
+
+/* Widget selector */
+.widget-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.widget-chip{background:var(--s1);border:1px solid var(--bd);border-radius:8px;
+  padding:8px 10px;cursor:pointer;transition:all .2s;font-size:12px;
+  display:flex;align-items:center;gap:7px;color:var(--muted)}
+.widget-chip.on{background:rgba(99,102,241,.12);border-color:rgba(99,102,241,.3);color:#a5b4fc}
+.widget-chip:hover{border-color:var(--bd2)}
+
+/* Form URL box */
+.url-box{background:var(--s1);border:1px solid var(--bd);border-radius:10px;
+  padding:10px 14px;font-family:'IBM Plex Mono',monospace;font-size:12px;
+  color:var(--muted);word-break:break-all;margin-top:8px}
+
+/* ── Report ── */
+.report-hero{background:linear-gradient(135deg,#0c1220,#1e1b4b);border:1px solid rgba(99,102,241,.2);
+  border-radius:20px;padding:32px;text-align:center;margin-bottom:20px}
+.report-hero h2{font-size:26px;font-weight:800;color:#f1f5f9;margin-bottom:6px}
+.report-hero p{color:var(--muted);font-size:14px}
+.report-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.r-kpi{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:16px;text-align:center}
+.r-kpi-n{font-size:32px;font-weight:800;font-family:'IBM Plex Mono',monospace;margin-bottom:4px}
+.r-kpi-l{font-size:12px;color:var(--muted)}
+
+/* ── Connect Panel ── */
+.connect-panel{background:linear-gradient(135deg,var(--s2),var(--s1));
+  border:1px solid var(--bd);border-radius:20px;padding:40px;
+  text-align:center;max-width:500px;margin:60px auto}
+.connect-panel h2{font-size:22px;font-weight:800;color:#f1f5f9;margin-bottom:8px}
+.connect-panel p{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:24px}
+.connect-input{width:100%;background:var(--s1);border:1px solid var(--bd);color:var(--text);
+  padding:12px 16px;border-radius:12px;font-family:'IBM Plex Mono',monospace;
+  font-size:13px;outline:none;margin-bottom:12px;transition:border .2s}
+.connect-input:focus{border-color:var(--acc)}
+
+/* ── Field Editor Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+  z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;
+  pointer-events:none;transition:opacity .25s}
+.overlay.show{opacity:1;pointer-events:all}
+.modal{background:var(--s2);border:1px solid var(--bd2);border-radius:20px;
+  padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;
+  transform:scale(.95);transition:transform .25s}
+.overlay.show .modal{transform:scale(1)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-head h3{font-size:16px;font-weight:800;color:#f1f5f9}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--s2);
+  border:1px solid var(--bd);border-radius:12px;padding:12px 18px;
+  font-size:13px;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{border-color:var(--green)}
+.toast.err{border-color:var(--red)}
+
+/* ── Progress ring (inline svg) ── */
+.ring-wrap{display:flex;align-items:center;gap:28px;padding:4px 0}
+.ring-svg{transform:rotate(-90deg);flex-shrink:0}
+.ring-track{fill:none;stroke:var(--bd);stroke-width:8}
+.ring-fill{fill:none;stroke:var(--green);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.5s ease}
+.ring-center{text-align:center}
+.ring-pct{font-size:26px;font-weight:800;color:var(--green);font-family:'IBM Plex Mono',monospace}
+.ring-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.ring-info h3{font-size:15px;font-weight:700;color:#f1f5f9;margin-bottom:6px}
+.ring-info p{font-size:13px;color:var(--muted);line-height:1.7}
+
+/* ── Empty & Loading ── */
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+.loading-wrap{display:flex;align-items:center;justify-content:center;padding:60px}
+.spinner{width:28px;height:28px;border:3px solid var(--bd);border-top-color:var(--acc);
+  border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Status badges ── */
+.ev-status{position:absolute;top:14px;right:14px}
+.status-tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.5px}
+.st-active{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.st-draft{background:rgba(100,116,139,.15);color:var(--muted);border:1px solid rgba(100,116,139,.2)}
+.st-closed{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.15)}
+
+/* ── Print styles for report ── */
+@media print{
+  .sidebar,.topbar,.btn,.filter-tabs,.srch{display:none!important}
+  .main{margin-left:0!important}.content{padding:0!important}
+  body{background:#fff!important;color:#000!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🎫</div>
+    <h2>EventReg Pro</h2>
+    <p>Multi-Event Platform</p>
+  </div>
+  <nav>
+    <div class="nav-section">จัดการ</div>
+    <div class="nav-item active" data-view="events" onclick="nav(this)">
+      <span class="ni">🗂️</span>รายการ Events
+      <span class="nav-badge" id="nb-events">0</span>
+    </div>
+    <div class="nav-item" data-view="builder" onclick="nav(this)">
+      <span class="ni">⚙️</span>สร้าง Event ใหม่
+    </div>
+
+    <div class="nav-section" style="margin-top:8px">Dashboard</div>
+    <div class="nav-item" data-view="dashboard" onclick="nav(this)">
+      <span class="ni">📊</span>Live Dashboard
+    </div>
+    <div class="nav-item" data-view="attendees" onclick="nav(this)">
+      <span class="ni">👥</span>รายชื่อผู้เข้าร่วม
+    </div>
+
+    <div class="nav-section" style="margin-top:8px">สรุปผล</div>
+    <div class="nav-item" data-view="report" onclick="nav(this)">
+      <span class="ni">📋</span>Final Report
+    </div>
+    <div class="nav-item" data-view="scanner" onclick="nav(this)">
+      <span class="ni">📷</span>เปิด QR Scanner
+    </div>
+
+    <div class="nav-section" style="margin-top:8px">ระบบ</div>
+    <div class="nav-item" data-view="settings" onclick="nav(this)">
+      <span class="ni">🔌</span>ตั้งค่า API
+    </div>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="live-pill"><div class="dot"></div><span id="lastUpd">—</span></div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+<!-- Topbar -->
+<div class="topbar">
+  <h1 id="topTitle">Event Registration Platform</h1>
+  <div id="topActions"></div>
+</div>
+
+<div class="content">
+
+<!-- ── VIEW: SETTINGS (Connect) ── -->
+<div id="v-settings">
+  <div class="connect-panel">
+    <div style="font-size:44px;margin-bottom:16px">🔌</div>
+    <h2>เชื่อมต่อ Google Apps Script</h2>
+    <p>นำ Web App URL จากการ Deploy Google Apps Script มาวางด้านล่าง เพื่อเชื่อมต่อกับ Google Sheet</p>
+    <input class="connect-input" id="apiInput" type="text"
+      placeholder="https://script.google.com/macros/s/.../exec" />
+    <button class="btn btn-acc" style="width:100%" onclick="saveApi()">🔌 เชื่อมต่อ</button>
+    <div style="margin-top:16px;font-size:12px;color:var(--muted);line-height:1.8">
+      <strong style="color:var(--text)">วิธีได้ URL:</strong><br>
+      Google Apps Script → Deploy → New Deployment → Web App<br>
+      Execute as: Me | Access: Anyone → Copy URL
+    </div>
+  </div>
+</div>
+
+<!-- ── VIEW: EVENTS LIST ── -->
+<div id="v-events" style="display:none">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div>
+      <h2 style="font-size:20px;font-weight:800;color:#f1f5f9">รายการ Events ทั้งหมด</h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:3px">เลือก Event เพื่อดู Dashboard หรือสร้าง Event ใหม่</p>
+    </div>
+    <button class="btn btn-acc" onclick="nav(document.querySelector('[data-view=builder]'))">✨ สร้าง Event ใหม่</button>
+  </div>
+  <div class="ev-grid" id="evGrid">
+    <div class="loading-wrap"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- ── VIEW: BUILDER ── -->
+<div id="v-builder" style="display:none">
+  <div style="margin-bottom:20px">
+    <h2 style="font-size:20px;font-weight:800;color:#f1f5f9" id="builderTitle">✨ สร้าง Event ใหม่</h2>
+    <p style="font-size:13px;color:var(--muted);margin-top:3px">กำหนดรายละเอียด, ฟิลด์ฟอร์ม และ Widget ที่แสดงใน Dashboard</p>
+  </div>
+  <div class="builder-grid">
+    <!-- Left: form -->
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">ข้อมูลพื้นฐาน</div>
+        <div class="form-group">
+          <label class="form-label">ชื่อ Event *</label>
+          <input class="form-input" id="b-name" placeholder="ชื่องาน / สัมมนา / อบรม..."/>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label class="form-label">วันที่จัดงาน</label>
+            <input class="form-input" id="b-date" type="date"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">เวลา</label>
+            <input class="form-input" id="b-time" placeholder="09:00 - 17:00"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">สถานที่</label>
+          <input class="form-input" id="b-loc" placeholder="ห้องประชุม / สถานที่จัดงาน"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">รายละเอียด</label>
+          <textarea class="form-textarea" id="b-desc" placeholder="คำอธิบายงาน..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">จำนวนที่นั่ง (0 = ไม่จำกัด)</label>
+          <input class="form-input" id="b-cap" type="number" min="0" value="0"/>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="card-title" style="margin:0">ฟิลด์ฟอร์มลงทะเบียน</div>
+          <button class="btn btn-outline btn-sm" onclick="openFieldModal()">+ เพิ่มฟิลด์</button>
+        </div>
+        <div class="field-list" id="fieldList">
+          <!-- populated by JS -->
+        </div>
+        <div style="margin-top:14px;padding:10px;background:var(--s1);border-radius:8px;font-size:12px;color:var(--muted)">
+          💡 ฟิลด์ <strong style="color:var(--text)">ชื่อ</strong> และ <strong style="color:var(--text)">อีเมล</strong> จำเป็นต้องมีเพื่อส่งอีเมลยืนยัน
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: widgets + preview -->
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Widget ใน Dashboard</div>
+        <div class="widget-grid" id="widgetGrid">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px" id="formUrlCard" style="display:none">
+        <div class="card-title">ลิงก์ฟอร์มลงทะเบียน</div>
+        <div class="url-box" id="formUrlBox">— บันทึกก่อนเพื่อดู URL —</div>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px;width:100%" onclick="copyFormUrl()">📋 คัดลอก URL</button>
+      </div>
+
+      <button class="btn btn-acc" style="width:100%;padding:13px" id="builderSaveBtn" onclick="saveEvent()">
+        💾 บันทึก Event
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── VIEW: DASHBOARD ── -->
+<div id="v-dashboard" style="display:none">
+  <div id="dashContent">
+    <div class="loading-wrap"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- ── VIEW: ATTENDEES ── -->
+<div id="v-attendees" style="display:none">
+  <div id="attendeesContent">
+    <div class="loading-wrap"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<!-- ── VIEW: REPORT ── -->
+<div id="v-report" style="display:none">
+  <div id="reportContent">
+    <div class="loading-wrap"><div class="spinner"></div></div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</main>
+</div><!-- /app -->
+
+<!-- Field Editor Modal -->
+<div class="overlay" id="fieldOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">เพิ่มฟิลด์</h3>
+      <button class="icon-btn" onclick="closeModal()" style="font-size:18px">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ID ฟิลด์ (ภาษาอังกฤษ, ไม่มีช่องว่าง)</label>
+      <input class="form-input" id="f-id" placeholder="name, phone, org, meal..."/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ชื่อที่แสดงในฟอร์ม</label>
+      <input class="form-input" id="f-label" placeholder="ชื่อ-นามสกุล, อีเมล..."/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ประเภทฟิลด์</label>
+      <select class="form-select" id="f-type" onchange="onTypeChange()">
+        <option value="text">Text — กรอกข้อความ</option>
+        <option value="email">Email — อีเมล</option>
+        <option value="tel">Tel — เบอร์โทรศัพท์</option>
+        <option value="number">Number — ตัวเลข</option>
+        <option value="select">Select — เลือกจาก Dropdown</option>
+        <option value="radio">Radio — เลือกหนึ่งตัวเลือก</option>
+        <option value="checkbox">Checkbox — ยืนยัน/ยินยอม</option>
+        <option value="textarea">Textarea — ข้อความยาว</option>
+      </select>
+    </div>
+    <div class="form-group" id="f-options-group" style="display:none">
+      <label class="form-label">ตัวเลือก (แต่ละบรรทัด = 1 ตัวเลือก)</label>
+      <textarea class="form-textarea" id="f-options" placeholder="ตัวเลือก A&#10;ตัวเลือก B&#10;ตัวเลือก C" style="min-height:100px"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Placeholder</label>
+      <input class="form-input" id="f-placeholder" placeholder="ข้อความตัวอย่างในช่องกรอก"/>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <input type="checkbox" id="f-required" style="width:16px;height:16px;accent-color:var(--acc)"/>
+      <label for="f-required" style="font-size:13px;cursor:pointer">ต้องกรอก (Required)</label>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-acc" style="flex:1" onclick="saveField()">💾 บันทึกฟิลด์</button>
+      <button class="btn btn-outline" onclick="closeModal()">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let API = localStorage.getItem('erp_api') || '';
+let currentEvent = null;  // selected event object
+let builderFields = [];
+let editingFieldIdx = -1;
+let currentView = 'settings';
+let dashData = null;
+let charts = {};
+
+const WIDGET_DEFS = [
+  {id:'kpi_total',       label:'📋 ลงทะเบียนทั้งหมด',  group:'kpi'},
+  {id:'kpi_checkedin',   label:'✅ เช็กอินแล้ว',        group:'kpi'},
+  {id:'kpi_pending',     label:'⏳ ยังไม่เช็กอิน',      group:'kpi'},
+  {id:'kpi_capacity',    label:'💺 ที่นั่ง/ความจุ',     group:'kpi'},
+  {id:'progress_ring',   label:'🔵 Progress Ring',       group:'chart'},
+  {id:'timeline_chart',  label:'📈 กราฟการลงทะเบียน',   group:'chart'},
+  {id:'checkin_chart',   label:'⏱️ กราฟเวลาเช็กอิน',   group:'chart'},
+  {id:'field_breakdown', label:'📊 สรุปผลตาม Field',    group:'breakdown'},
+  {id:'attendee_table',  label:'👥 ตารางผู้เข้าร่วม',   group:'table'},
+  {id:'checkin_log',     label:'🕐 ล็อกการเช็กอิน',     group:'table'},
+];
+
+let selectedWidgets = WIDGET_DEFS.map(w=>w.id); // default all on
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+function nav(el) {
+  const view = el.dataset.view;
+  if(view==='scanner') {
+    if(!API){toast('กรุณาตั้งค่า API ก่อน','err');return;}
+    window.open(API+'?action=scanner','_blank');
+    return;
+  }
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('[id^="v-"]').forEach(v=>v.style.display='none');
+  document.getElementById('v-'+view).style.display='block';
+  currentView=view;
+  const titles={settings:'⚙️ ตั้งค่า API',events:'🗂️ รายการ Events',
+    builder:'✨ Event Builder',dashboard:'📊 Live Dashboard',
+    attendees:'👥 รายชื่อผู้เข้าร่วม',report:'📋 Final Report'};
+  document.getElementById('topTitle').textContent=titles[view]||'';
+  renderTopActions(view);
+
+  if(view==='events')     loadEvents();
+  if(view==='dashboard')  { if(currentEvent) loadDashboard(); else pickEventFirst(); }
+  if(view==='attendees')  { if(currentEvent) loadAttendees(); else pickEventFirst(); }
+  if(view==='report')     { if(currentEvent) loadReport(); else pickEventFirst(); }
+  if(view==='builder' && !document.getElementById('b-name').value) resetBuilder();
+}
+
+function renderTopActions(view) {
+  const area = document.getElementById('topActions');
+  if(view==='dashboard'&&currentEvent) {
+    area.innerHTML=`
+      <span style="font-size:12px;color:var(--muted);margin-right:12px" id="evNameTag"></span>
+      <button class="btn btn-outline btn-sm" onclick="loadDashboard()">🔄 รีเฟรช</button>
+      <button class="btn btn-amber btn-sm" style="margin-left:6px" onclick="changeEvent()">🔀 เปลี่ยน Event</button>`;
+    document.getElementById('evNameTag').textContent = currentEvent.event_name;
+  } else if(view==='attendees'&&currentEvent) {
+    area.innerHTML=`
+      <button class="btn btn-green btn-sm" onclick="exportCSV()">⬇️ Export CSV</button>
+      <button class="btn btn-outline btn-sm" style="margin-left:6px" onclick="copyNames()">📋 คัดลอกชื่อ</button>`;
+  } else if(view==='report'&&currentEvent) {
+    area.innerHTML=`
+      <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print / PDF</button>
+      <button class="btn btn-green btn-sm" style="margin-left:6px" onclick="exportReportCSV()">⬇️ Export</button>`;
+  } else { area.innerHTML=''; }
+}
+
+function pickEventFirst() {
+  toast('กรุณาเลือก Event จากหน้า "รายการ Events" ก่อน','err');
+  nav(document.querySelector('[data-view=events]'));
+}
+function changeEvent() { nav(document.querySelector('[data-view=events]')); }
+
+// ══════════════════════════════════════════════════════
+// API
+// ══════════════════════════════════════════════════════
+async function call(params, method='GET', body=null) {
+  if(!API) throw new Error('No API');
+  const url = API+'?'+new URLSearchParams(params);
+  const opts = method==='POST'
+    ? {method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}}
+    : {};
+  const r = await fetch(url, opts);
+  return r.json();
+}
+async function post(body) {
+  const r = await fetch(API, {method:'POST',body:JSON.stringify(body),
+    headers:{'Content-Type':'application/json'}});
+  return r.json();
+}
+
+function saveApi() {
+  API = document.getElementById('apiInput').value.trim();
+  if(!API){toast('กรุณาใส่ URL','err');return;}
+  localStorage.setItem('erp_api',API);
+  toast('✅ เชื่อมต่อสำเร็จ! กำลังโหลด Events...','ok');
+  setTimeout(()=>nav(document.querySelector('[data-view=events]')),800);
+}
+
+// ══════════════════════════════════════════════════════
+// EVENTS LIST
+// ══════════════════════════════════════════════════════
+async function loadEvents() {
+  document.getElementById('evGrid').innerHTML='<div class="loading-wrap"><div class="spinner"></div></div>';
+  try {
+    const d = await call({action:'list_events'});
+    const events = d.events||[];
+    document.getElementById('nb-events').textContent=events.length;
+    if(!events.length) {
+      document.getElementById('evGrid').innerHTML=`
+        <div class="empty" style="grid-column:1/-1">
+          <div class="empty-icon">🗂️</div>
+          <p>ยังไม่มี Event<br>กด "สร้าง Event ใหม่" เพื่อเริ่มต้น</p>
+        </div>`;
+      return;
+    }
+    document.getElementById('evGrid').innerHTML = events.map(ev=>evCard(ev)).join('');
+  } catch(e){ toast('โหลดไม่ได้: '+e.message,'err'); }
+}
+
+function evCard(ev) {
+  const stClass = ev.status==='active'?'active-ev':ev.status==='closed'?'closed-ev':'draft-ev';
+  const stTag = ev.status==='active'?'st-active':ev.status==='closed'?'st-closed':'st-draft';
+  const stLabel = ev.status==='active'?'Active':ev.status==='closed'?'Closed':'Draft';
+  const total=ev.total_registered||0, checkin=ev.total_checkedin||0;
+  const pct=total>0?Math.round(checkin/total*100):0;
+  return `<div class="ev-card ${stClass}" onclick="selectEvent(${JSON.stringify(ev).replace(/"/g,'&quot;')})">
+    <div class="ev-status"><span class="status-tag ${stTag}">${stLabel}</span></div>
+    <div class="ev-name">${esc(ev.event_name)}</div>
+    <div class="ev-meta">
+      📅 ${ev.event_date||'—'}  ${ev.event_time?'  ⏱ '+ev.event_time:''}<br>
+      📍 ${esc(ev.event_location||'—')}
+    </div>
+    <div class="ev-stats">
+      <div class="ev-stat"><div class="ev-stat-n" style="color:#a5b4fc">${total}</div><div class="ev-stat-l">ลงทะเบียน</div></div>
+      <div class="ev-stat"><div class="ev-stat-n" style="color:var(--green)">${checkin}</div><div class="ev-stat-l">เช็กอิน</div></div>
+      <div class="ev-stat"><div class="ev-stat-n" style="color:var(--amber)">${pct}%</div><div class="ev-stat-l">อัตรา</div></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn btn-acc btn-sm" onclick="event.stopPropagation();selectEvent(${JSON.stringify(ev).replace(/"/g,'&quot;')})">📊 Dashboard</button>
+      <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();editEvent(${JSON.stringify(ev).replace(/"/g,'&quot;')})">✏️ แก้ไข</button>
+      ${ev.status!=='closed'
+        ?`<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();toggleStatus(${JSON.stringify(ev).replace(/"/g,'&quot;')})">
+            ${ev.status==='active'?'⏸ ปิด':'▶ เปิด'}</button>`:''}
+      <button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteEvent('${ev.event_id}')">🗑</button>
+    </div>
+  </div>`;
+}
+
+function selectEvent(ev) {
+  currentEvent = typeof ev==='string'?JSON.parse(ev):ev;
+  nav(document.querySelector('[data-view=dashboard]'));
+}
+
+async function toggleStatus(ev) {
+  const newStatus = ev.status==='active'?'draft':'active';
+  await post({action:'update_event',event_id:ev.event_id,status:newStatus});
+  toast(newStatus==='active'?'✅ เปิด Event แล้ว':'⏸ ปิด Event แล้ว','ok');
+  loadEvents();
+}
+
+async function deleteEvent(id) {
+  if(!confirm('ลบ Event นี้? (ข้อมูลผู้ลงทะเบียนยังคงอยู่)')) return;
+  await call({action:'delete_event',event_id:id});
+  toast('🗑 ลบแล้ว','ok');
+  loadEvents();
+}
+
+// ══════════════════════════════════════════════════════
+// EVENT BUILDER
+// ══════════════════════════════════════════════════════
+let builderEventId = null;
+
+function resetBuilder() {
+  builderEventId=null;
+  builderFields=[
+    {id:'name',label:'ชื่อ-นามสกุล',type:'text',required:true,placeholder:'กรอกชื่อ-นามสกุล'},
+    {id:'email',label:'อีเมล',type:'email',required:true,placeholder:'example@email.com'},
+    {id:'phone',label:'เบอร์โทรศัพท์',type:'tel',required:false,placeholder:'08X-XXX-XXXX'},
+  ];
+  selectedWidgets=WIDGET_DEFS.map(w=>w.id);
+  document.getElementById('b-name').value='';
+  document.getElementById('b-date').value='';
+  document.getElementById('b-time').value='';
+  document.getElementById('b-loc').value='';
+  document.getElementById('b-desc').value='';
+  document.getElementById('b-cap').value='0';
+  document.getElementById('builderTitle').textContent='✨ สร้าง Event ใหม่';
+  document.getElementById('builderSaveBtn').textContent='💾 บันทึก Event';
+  renderFields(); renderWidgets();
+}
+
+function editEvent(ev) {
+  builderEventId=ev.event_id;
+  builderFields=Array.isArray(ev.fields_json)?ev.fields_json:JSON.parse(ev.fields_json||'[]');
+  selectedWidgets=Array.isArray(ev.dashboard_widgets)?ev.dashboard_widgets:JSON.parse(ev.dashboard_widgets||'[]');
+  document.getElementById('b-name').value=ev.event_name||'';
+  document.getElementById('b-date').value=ev.event_date||'';
+  document.getElementById('b-time').value=ev.event_time||'';
+  document.getElementById('b-loc').value=ev.event_location||'';
+  document.getElementById('b-desc').value=ev.event_description||'';
+  document.getElementById('b-cap').value=ev.event_capacity||0;
+  document.getElementById('builderTitle').textContent='✏️ แก้ไข Event';
+  document.getElementById('builderSaveBtn').textContent='💾 บันทึกการแก้ไข';
+  // show form URL
+  if(ev.status!=='draft') {
+    const url=API+'?action=get_event&event_id='+ev.event_id;
+    document.getElementById('formUrlBox').textContent=url;
+  }
+  renderFields(); renderWidgets();
+  nav(document.querySelector('[data-view=builder]'));
+}
+
+function renderFields() {
+  const el=document.getElementById('fieldList');
+  if(!builderFields.length){
+    el.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">ยังไม่มีฟิลด์ — กด "+ เพิ่มฟิลด์"</div>';
+    return;
+  }
+  el.innerHTML=builderFields.map((f,i)=>`
+    <div class="field-item">
+      <span class="field-drag">⣿</span>
+      <div class="field-info">
+        <div class="field-name">${esc(f.label)} ${f.required?'<span class="field-required">*</span>':''}</div>
+        <div class="field-type-tag">${f.id} · ${f.type}${f.options?` · ${f.options.length} ตัวเลือก`:''}</div>
+      </div>
+      <div class="field-actions">
+        <button class="icon-btn" onclick="moveField(${i},-1)" title="ขึ้น">↑</button>
+        <button class="icon-btn" onclick="moveField(${i},1)" title="ลง">↓</button>
+        <button class="icon-btn" onclick="openFieldModal(${i})" title="แก้ไข">✏️</button>
+        <button class="icon-btn" onclick="removeField(${i})" title="ลบ" style="color:var(--red)">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderWidgets() {
+  document.getElementById('widgetGrid').innerHTML=WIDGET_DEFS.map(w=>`
+    <div class="widget-chip ${selectedWidgets.includes(w.id)?'on':''}"
+      onclick="toggleWidget('${w.id}',this)">${w.label}</div>`).join('');
+}
+
+function toggleWidget(id,el) {
+  const idx=selectedWidgets.indexOf(id);
+  if(idx>=0){selectedWidgets.splice(idx,1);el.classList.remove('on');}
+  else{selectedWidgets.push(id);el.classList.add('on');}
+}
+
+function moveField(i,dir) {
+  const j=i+dir;
+  if(j<0||j>=builderFields.length) return;
+  [builderFields[i],builderFields[j]]=[builderFields[j],builderFields[i]];
+  renderFields();
+}
+function removeField(i){builderFields.splice(i,1);renderFields();}
+
+function openFieldModal(idx=-1) {
+  editingFieldIdx=idx;
+  const f=idx>=0?builderFields[idx]:{id:'',label:'',type:'text',required:false,placeholder:'',options:[]};
+  document.getElementById('modalTitle').textContent=idx>=0?'แก้ไขฟิลด์':'เพิ่มฟิลด์';
+  document.getElementById('f-id').value=f.id;
+  document.getElementById('f-label').value=f.label;
+  document.getElementById('f-type').value=f.type;
+  document.getElementById('f-placeholder').value=f.placeholder||'';
+  document.getElementById('f-required').checked=f.required||false;
+  document.getElementById('f-options').value=(f.options||[]).join('\n');
+  onTypeChange();
+  document.getElementById('fieldOverlay').classList.add('show');
+}
+function closeModal(){document.getElementById('fieldOverlay').classList.remove('show');}
+function onTypeChange() {
+  const t=document.getElementById('f-type').value;
+  document.getElementById('f-options-group').style.display=(t==='select'||t==='radio')?'block':'none';
+}
+
+function saveField() {
+  const id=document.getElementById('f-id').value.trim().replace(/\s+/g,'_');
+  const label=document.getElementById('f-label').value.trim();
+  if(!id||!label){toast('กรอก ID และชื่อฟิลด์','err');return;}
+  const type=document.getElementById('f-type').value;
+  const opts=document.getElementById('f-options').value.trim().split('\n').filter(Boolean);
+  const field={id,label,type,required:document.getElementById('f-required').checked,
+    placeholder:document.getElementById('f-placeholder').value.trim()};
+  if(opts.length&&(type==='select'||type==='radio')) field.options=opts;
+  if(editingFieldIdx>=0) builderFields[editingFieldIdx]=field;
+  else builderFields.push(field);
+  renderFields(); closeModal();
+}
+
+async function saveEvent() {
+  const name=document.getElementById('b-name').value.trim();
+  if(!name){toast('กรุณาใส่ชื่อ Event','err');return;}
+  const hasName=builderFields.find(f=>f.id==='name');
+  const hasEmail=builderFields.find(f=>f.id==='email');
+  if(!hasName||!hasEmail){toast('ต้องมีฟิลด์ name และ email','err');return;}
+
+  const body={
+    action: builderEventId?'update_event':'create_event',
+    event_id: builderEventId||undefined,
+    event_name:name,
+    event_date:document.getElementById('b-date').value,
+    event_time:document.getElementById('b-time').value,
+    event_location:document.getElementById('b-loc').value,
+    event_description:document.getElementById('b-desc').value,
+    event_capacity:parseInt(document.getElementById('b-cap').value)||0,
+    fields:builderFields,
+    dashboard_widgets:selectedWidgets,
+    status:'draft',
+  };
+
+  try {
+    const d=await post(body);
+    if(d.success||d.event_id) {
+      toast(builderEventId?'✅ อัปเดตแล้ว':'✅ สร้าง Event สำเร็จ!','ok');
+      if(!builderEventId&&d.event_id) {
+        builderEventId=d.event_id;
+        document.getElementById('formUrlBox').textContent=API+'?action=get_event&event_id='+d.event_id;
+      }
+      setTimeout(()=>nav(document.querySelector('[data-view=events]')),1200);
+    } else {toast('เกิดข้อผิดพลาด: '+(d.error||'unknown'),'err');}
+  } catch(e){toast('Error: '+e.message,'err');}
+}
+
+function copyFormUrl(){
+  const url=document.getElementById('formUrlBox').textContent;
+  navigator.clipboard.writeText(url).then(()=>toast('📋 คัดลอก URL แล้ว','ok'));
+}
+
+// ══════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════
+async function loadDashboard() {
+  const el=document.getElementById('dashContent');
+  el.innerHTML='<div class="loading-wrap"><div class="spinner"></div></div>';
+  try {
+    dashData=await call({action:'dashboard_data',event_id:currentEvent.event_id});
+    renderTopActions('dashboard');
+    renderDashboard(dashData);
+    document.getElementById('lastUpd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH');
+  } catch(e){el.innerHTML=`<div class="empty"><div class="empty-icon">❌</div><p>${e.message}</p></div>`;}
+}
+
+function renderDashboard(d) {
+  const el=document.getElementById('dashContent');
+  const {stats,event,timeline,checkin_timeline,field_breakdowns}=d;
+  const widgets=event.dashboard_widgets||[];
+  const has=id=>!widgets.length||widgets.includes(id);
+  let html='';
+
+  // Event header
+  html+=`<div style="background:linear-gradient(135deg,var(--s2),var(--s1));border:1px solid var(--bd);
+    border-radius:20px;padding:24px;margin-bottom:18px;display:flex;align-items:center;gap:20px">
+    <div style="flex:1">
+      <div style="font-size:20px;font-weight:800;color:#f1f5f9">${esc(event.event_name)}</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:5px">
+        📅 ${event.event_date||'—'} ${event.event_time?'  ⏱ '+event.event_time:''}  📍 ${esc(event.event_location||'—')}
+      </div>
+    </div>
+    <span class="status-tag ${event.status==='active'?'st-active':event.status==='closed'?'st-closed':'st-draft'}" style="font-size:12px;padding:5px 14px">
+      ${event.status==='active'?'🟢 Active':event.status==='closed'?'🔴 Closed':'⚪ Draft'}
+    </span>
+  </div>`;
+
+  // KPIs
+  const kpis=[];
+  if(has('kpi_total'))    kpis.push({cls:'k1',ico:'📋',num:stats.total,lbl:'ลงทะเบียนทั้งหมด',sub:''});
+  if(has('kpi_checkedin'))kpis.push({cls:'k2',ico:'✅',num:stats.checked_in,lbl:'เช็กอินแล้ว',sub:`${stats.checkin_pct}% ของผู้ลงทะเบียน`});
+  if(has('kpi_pending'))  kpis.push({cls:'k3',ico:'⏳',num:stats.not_checked_in,lbl:'ยังไม่เช็กอิน',sub:''});
+  if(has('kpi_capacity')&&stats.capacity>0) kpis.push({cls:'k4',ico:'💺',num:stats.capacity,lbl:'จำนวนที่นั่ง',sub:`ใช้ไป ${stats.capacity_pct}%`});
+  if(kpis.length) html+=`<div class="kpi-grid" style="grid-template-columns:repeat(${kpis.length},1fr)">
+    ${kpis.map(k=>`<div class="kpi ${k.cls}">
+      <div class="kpi-ico">${k.ico}</div>
+      <div class="kpi-num">${k.num}</div>
+      <div class="kpi-lbl">${k.lbl}</div>
+      ${k.sub?`<div class="kpi-sub" style="color:var(--muted)">${k.sub}</div>`:''}
+    </div>`).join('')}</div>`;
+
+  // Progress ring + Timeline
+  const showRing=has('progress_ring'), showTimeline=has('timeline_chart'), showCheckin=has('checkin_chart');
+  if(showRing||showTimeline||showCheckin) {
+    html+='<div class="charts-grid">';
+    if(showRing) {
+      const pct=stats.checkin_pct, circ=326.73, off=circ-(pct/100*circ);
+      html+=`<div class="chart-box" style="display:flex;align-items:center">
+        <div class="ring-wrap">
+          <svg class="ring-svg" width="110" height="110" viewBox="0 0 110 110">
+            <circle class="ring-track" cx="55" cy="55" r="48"/>
+            <circle class="ring-fill" cx="55" cy="55" r="48"
+              stroke-dasharray="${circ}" stroke-dashoffset="${off}"
+              style="stroke:${pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)'}"/>
+          </svg>
+          <div class="ring-center" style="position:absolute;top:50%;left:55px;transform:translate(-50%,-50%)">
+            <div class="ring-pct" style="color:${pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)'}">${pct}%</div>
+            <div class="ring-sub">เช็กอิน</div>
+          </div>
+        </div>
+        <div class="ring-info" style="position:relative;left:130px">
+          <h3>อัตราเข้าร่วม</h3>
+          <p>เช็กอิน ${stats.checked_in} คน<br>จาก ${stats.total} คน</p>
+        </div>
+      </div>`;
+    }
+    if(showTimeline&&timeline.length) {
+      html+=`<div class="chart-box ${!showRing?'chart-full':''}">
+        <div class="card-title">กราฟการลงทะเบียน</div>
+        <canvas id="timelineChart" height="140"></canvas></div>`;
+    }
+    if(showCheckin&&checkin_timeline.length) {
+      html+=`<div class="chart-box">
+        <div class="card-title">การเช็กอินตามช่วงเวลา</div>
+        <canvas id="checkinChart" height="140"></canvas></div>`;
+    }
+    html+='</div>';
+  }
+
+  // Field breakdowns
+  if(has('field_breakdown')&&Object.keys(field_breakdowns).length) {
+    html+='<div class="breakdown-grid">';
+    Object.values(field_breakdowns).forEach(fb=>{
+      const entries=Object.entries(fb.breakdown).sort((a,b)=>b[1]-a[1]);
+      const max=entries[0]?entries[0][1]:1;
+      html+=`<div class="bd-card">
+        <div class="bd-title">${esc(fb.label)}</div>
+        ${entries.map(([v,c])=>`<div class="bd-row">
+          <div class="bd-label" title="${esc(v)}">${esc(v)}</div>
+          <div class="bd-bar-wrap"><div class="bd-bar" style="width:${Math.round(c/max*100)}%"></div></div>
+          <div class="bd-cnt">${c}</div>
+          <div class="bd-pct">${Math.round(c/Math.max(stats.total,1)*100)}%</div>
+        </div>`).join('')}
+      </div>`;
+    });
+    html+='</div>';
+  }
+
+  // Attendee table preview (last 10)
+  if(has('attendee_table')&&d.registrations.length) {
+    const preview=d.registrations.slice(-10).reverse();
+    html+=`<div class="tbl-wrap">
+      <div class="tbl-head"><h3>👥 ผู้ลงทะเบียนล่าสุด</h3>
+        <button class="btn btn-outline btn-sm" onclick="nav(document.querySelector('[data-view=attendees]'))">ดูทั้งหมด →</button>
+      </div>
+      <table><thead><tr>
+        <th>#</th><th>ชื่อ</th><th>อีเมล</th><th>สถานะ</th><th>เวลาเช็กอิน</th>
+      </tr></thead><tbody>
+      ${preview.map((r,i)=>`<tr>
+        <td class="mono">${i+1}</td>
+        <td><strong>${esc(r.name)}</strong></td>
+        <td class="mono" style="font-size:12px">${esc(r.email)}</td>
+        <td>${r.checked_in
+          ?'<span class="badge b-green">✅ เช็กอินแล้ว</span>'
+          :'<span class="badge b-amber">⏳ รอ</span>'}</td>
+        <td class="mono">${r.checked_in?fmtTime(r.checkin_time):'—'}</td>
+      </tr>`).join('')}
+      </tbody></table></div>`;
+  }
+
+  el.innerHTML=html;
+  destroyCharts();
+
+  // Render charts
+  if(showTimeline&&timeline.length) {
+    charts.timeline=new Chart(document.getElementById('timelineChart'),{
+      type:'bar',
+      data:{labels:timeline.map(t=>t.date),
+        datasets:[{label:'ลงทะเบียน',data:timeline.map(t=>t.count),
+          backgroundColor:'rgba(99,102,241,.6)',borderColor:'rgba(99,102,241,1)',borderWidth:1,borderRadius:6}]},
+      options:chartOpts('คน')});
+  }
+  if(showCheckin&&checkin_timeline.length) {
+    charts.checkin=new Chart(document.getElementById('checkinChart'),{
+      type:'line',
+      data:{labels:checkin_timeline.map(t=>t.hour),
+        datasets:[{label:'เช็กอิน',data:checkin_timeline.map(t=>t.count),
+          borderColor:'var(--green)',backgroundColor:'rgba(16,185,129,.1)',
+          fill:true,tension:.4,pointRadius:5,pointBackgroundColor:'var(--green)'}]},
+      options:chartOpts('คน')});
+  }
+}
+
+function destroyCharts(){Object.values(charts).forEach(c=>{try{c.destroy();}catch(e){}});charts={};}
+
+function chartOpts(unit){
+  return {responsive:true,plugins:{legend:{display:false},
+    tooltip:{callbacks:{label:ctx=>ctx.parsed.y+' '+unit}}},
+    scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#64748b',font:{size:11}}},
+      y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#64748b',font:{size:11}},
+        beginAtZero:true,precision:0}}};
+}
+
+// ══════════════════════════════════════════════════════
+// ATTENDEES
+// ══════════════════════════════════════════════════════
+let allAttendees=[], attFilter='all', attFields=[];
+
+async function loadAttendees() {
+  document.getElementById('attendeesContent').innerHTML='<div class="loading-wrap"><div class="spinner"></div></div>';
+  try {
+    const d=await call({action:'attendees',event_id:currentEvent.event_id,filter:attFilter});
+    allAttendees=d.attendees||[];
+    const evD=await call({action:'get_event',event_id:currentEvent.event_id});
+    attFields=evD.fields||[];
+    renderAttendeesTable(allAttendees);
+  } catch(e){document.getElementById('attendeesContent').innerHTML=`<div class="empty"><div class="empty-icon">❌</div><p>${e.message}</p></div>`;}
+}
+
+function renderAttendeesTable(list) {
+  const extra=attFields.filter(f=>!['name','email'].includes(f.id)).slice(0,3);
+  document.getElementById('attendeesContent').innerHTML=`
+    <div class="tbl-wrap">
+      <div class="tbl-head">
+        <div class="filter-tabs">
+          <div class="ft ${attFilter==='all'?'on':''}" onclick="setAttFilter('all',this)">ทั้งหมด (${allAttendees.length})</div>
+          <div class="ft ${attFilter==='checked_in'?'on':''}" onclick="setAttFilter('checked_in',this)">✅ เช็กอิน</div>
+          <div class="ft ${attFilter==='not_checked_in'?'on':''}" onclick="setAttFilter('not_checked_in',this)">⏳ ยังไม่มา</div>
+        </div>
+        <div class="srch">🔍 <input placeholder="ค้นหา..." oninput="searchAtt(this.value)"/></div>
+      </div>
+      <table><thead><tr>
+        <th>#</th><th>ชื่อ-นามสกุล</th><th>อีเมล</th>
+        ${extra.map(f=>`<th>${esc(f.label)}</th>`).join('')}
+        <th>สถานะ</th><th>เวลาเช็กอิน</th><th>Reg ID</th>
+      </tr></thead>
+      <tbody id="attTbody">
+      ${list.map((r,i)=>`<tr>
+        <td class="mono">${i+1}</td>
+        <td><strong>${esc(r.name)}</strong></td>
+        <td class="mono" style="font-size:11px">${esc(r.email)}</td>
+        ${extra.map(f=>`<td>${esc(r.field_data?.[f.id]||'—')}</td>`).join('')}
+        <td>${r.checked_in
+          ?'<span class="badge b-green">✅ เช็กอิน</span>'
+          :'<span class="badge b-amber">⏳ รอ</span>'}</td>
+        <td class="mono" style="font-size:11px">${r.checked_in?fmtTime(r.checkin_time):'—'}</td>
+        <td class="mono" style="font-size:10px">${esc(r.reg_id||'')}</td>
+      </tr>`).join('')}
+      </tbody></table>
+    </div>`;
+}
+
+function setAttFilter(f,el){attFilter=f;loadAttendees();}
+function searchAtt(q){
+  const filtered=allAttendees.filter(a=>
+    (a.name||'').toLowerCase().includes(q.toLowerCase())||
+    (a.email||'').toLowerCase().includes(q.toLowerCase()));
+  renderAttendeesTable(filtered);
+}
+
+function exportCSV(){
+  if(!allAttendees.length){toast('ไม่มีข้อมูล','err');return;}
+  const extraF=attFields.filter(f=>!['name','email'].includes(f.id));
+  const hdr=['#','ชื่อ-นามสกุล','อีเมล',...extraF.map(f=>f.label),'สถานะ','เวลาเช็กอิน','Reg ID'];
+  const rows=allAttendees.map((r,i)=>[i+1,r.name,r.email,
+    ...extraF.map(f=>r.field_data?.[f.id]||''),
+    r.checked_in?'เช็กอิน':'ยังไม่มา',r.checked_in?fmtTime(r.checkin_time):'',r.reg_id||'']);
+  dlCSV([hdr,...rows],'attendees_'+currentEvent.event_id);
+}
+
+function copyNames(){
+  const names=allAttendees.filter(a=>a.checked_in).map((a,i)=>`${i+1}. ${a.name}`).join('\n');
+  if(!names){toast('ไม่มีผู้เช็กอิน','err');return;}
+  navigator.clipboard.writeText(names).then(()=>toast('📋 คัดลอกชื่อผู้เช็กอินแล้ว','ok'));
+}
+
+// ══════════════════════════════════════════════════════
+// FINAL REPORT
+// ══════════════════════════════════════════════════════
+let reportData=null;
+
+async function loadReport() {
+  document.getElementById('reportContent').innerHTML='<div class="loading-wrap"><div class="spinner"></div></div>';
+  try {
+    const d=await call({action:'generate_report',event_id:currentEvent.event_id});
+    reportData=d.report;
+    renderTopActions('report');
+    renderReport(reportData);
+  } catch(e){document.getElementById('reportContent').innerHTML=`<div class="empty"><div class="empty-icon">❌</div><p>${e.message}</p></div>`;}
+}
+
+function renderReport(r) {
+  const {event,stats,field_summaries,registration_timeline,checkin_timeline,notes,peak_checkin_hour}=r;
+  const el=document.getElementById('reportContent');
+  let html=`
+    <div class="report-hero">
+      <div style="font-size:40px;margin-bottom:12px">📋</div>
+      <h2>${esc(event.event_name)}</h2>
+      <p>${event.event_date||'—'} | ${event.event_location||'—'}</p>
+      <p style="margin-top:6px;font-size:12px;opacity:.5">รายงานสร้างเมื่อ ${new Date(r.generated_at).toLocaleString('th-TH')}</p>
+    </div>
+
+    <div class="report-kpi">
+      <div class="r-kpi"><div class="r-kpi-n" style="color:#a5b4fc">${stats.total}</div><div class="r-kpi-l">ผู้ลงทะเบียนทั้งหมด</div></div>
+      <div class="r-kpi"><div class="r-kpi-n" style="color:var(--green)">${stats.checked_in}</div><div class="r-kpi-l">เข้าร่วมจริง</div></div>
+      <div class="r-kpi"><div class="r-kpi-n" style="color:var(--amber)">${stats.not_checked_in}</div><div class="r-kpi-l">ไม่มาร่วม</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px">
+      <div class="card">
+        <div class="card-title">สรุปตัวเลขสำคัญ</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${infoRow('📊 อัตราการเข้าร่วม',`<strong style="color:${stats.checkin_pct>=80?'var(--green)':stats.checkin_pct>=50?'var(--amber)':'var(--red)'};font-size:18px">${stats.checkin_pct}%</strong>`)}
+          ${infoRow('❌ No-show',stats.not_checked_in+' คน')}
+          ${stats.capacity>0?infoRow('💺 ที่นั่งทั้งหมด',stats.capacity+' ที่นั่ง (ใช้ '+stats.capacity_pct+'%)'):''}
+          ${notes.top_registration_day?infoRow('📅 วันที่มีคนลงทะเบียนมากสุด',notes.top_registration_day):''}
+          ${peak_checkin_hour?infoRow('⏱ ช่วงเช็กอินหนาแน่นสุด',peak_checkin_hour.hour+' น. ('+peak_checkin_hour.count+' คน)'):''}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">กราฟการลงทะเบียน</div>
+        <canvas id="rptTimeline" height="160"></canvas>
+      </div>
+    </div>
+
+    ${field_summaries.length?`
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">สรุปผลแบบสอบถาม</div>
+      <div class="breakdown-grid" style="margin:0">
+        ${field_summaries.map(fs=>`<div class="bd-card">
+          <div class="bd-title">${esc(fs.label)}</div>
+          ${fs.breakdown.map(b=>`<div class="bd-row">
+            <div class="bd-label" title="${esc(b.value)}">${esc(b.value)}</div>
+            <div class="bd-bar-wrap"><div class="bd-bar" style="width:${b.breakdown?.[0]?Math.round(b.count/fs.breakdown[0].count*100):b.pct}%"></div></div>
+            <div class="bd-cnt">${b.count}</div>
+            <div class="bd-pct">${b.pct}%</div>
+          </div>`).join('')}
+        </div>`).join('')}
+      </div>
+    </div>`:''}
+
+    <div class="tbl-wrap">
+      <div class="tbl-head"><h3>📋 ข้อมูลผู้ลงทะเบียนทั้งหมด</h3>
+        <button class="btn btn-green btn-sm" onclick="exportReportCSV()">⬇️ Export CSV</button>
+      </div>
+      <div id="rptAttTable"></div>
+    </div>`;
+
+  el.innerHTML=html;
+  destroyCharts();
+
+  if(registration_timeline.length) {
+    charts.rptTimeline=new Chart(document.getElementById('rptTimeline'),{
+      type:'line',
+      data:{labels:registration_timeline.map(t=>t.date),
+        datasets:[{label:'ลงทะเบียน',data:registration_timeline.map(t=>t.count),
+          borderColor:'#a5b4fc',backgroundColor:'rgba(99,102,241,.12)',
+          fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#a5b4fc'}]},
+      options:chartOpts('คน')});
+  }
+
+  // Load full attendee list for report
+  call({action:'attendees',event_id:currentEvent.event_id}).then(d=>{
+    const list=d.attendees||[];
+    const fields=event.fields||[];
+    const extraF=fields.filter(f=>!['name','email'].includes(f.id));
+    document.getElementById('rptAttTable').innerHTML=`<table>
+      <thead><tr><th>#</th><th>ชื่อ</th><th>อีเมล</th>
+        ${extraF.map(f=>`<th>${esc(f.label)}</th>`).join('')}
+        <th>สถานะ</th><th>เวลาเช็กอิน</th>
+      </tr></thead>
+      <tbody>
+      ${list.map((r,i)=>`<tr>
+        <td class="mono">${i+1}</td>
+        <td><strong>${esc(r.name)}</strong></td>
+        <td class="mono" style="font-size:11px">${esc(r.email)}</td>
+        ${extraF.map(f=>`<td>${esc(r.field_data?.[f.id]||'—')}</td>`).join('')}
+        <td>${r.checked_in?'<span class="badge b-green">✅ เช็กอิน</span>':'<span class="badge b-amber">⏳ ไม่มา</span>'}</td>
+        <td class="mono" style="font-size:11px">${r.checked_in?fmtTime(r.checkin_time):'—'}</td>
+      </tr>`).join('')}
+      </tbody></table>`;
+    window._rptAttendees=list; window._rptFields=fields;
+  });
+}
+
+function infoRow(label,val){
+  return `<div style="display:flex;justify-content:space-between;align-items:center;
+    padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px">
+    <span style="color:var(--muted)">${label}</span><span>${val}</span></div>`;
+}
+
+function exportReportCSV(){
+  const list=window._rptAttendees||[];
+  const fields=window._rptFields||[];
+  if(!list.length){toast('ยังโหลดข้อมูลไม่เสร็จ','err');return;}
+  const extraF=fields.filter(f=>!['name','email'].includes(f.id));
+  const hdr=['#','ชื่อ','อีเมล',...extraF.map(f=>f.label),'สถานะ','เวลาเช็กอิน'];
+  const rows=list.map((r,i)=>[i+1,r.name,r.email,
+    ...extraF.map(f=>r.field_data?.[f.id]||''),
+    r.checked_in?'เช็กอิน':'ไม่มา',r.checked_in?fmtTime(r.checkin_time):'']);
+  dlCSV([hdr,...rows],'report_'+currentEvent.event_id);
+}
+
+// ══════════════════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════════════════
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtTime(ts){if(!ts)return'—';try{return new Date(ts).toLocaleString('th-TH');}catch(e){return ts;}}
+
+let _toast;
+function toast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast show '+(type==='ok'?'ok':type==='err'?'err':'');
+  clearTimeout(_toast); _toast=setTimeout(()=>el.className='toast',3500);
+}
+
+function dlCSV(rows,name){
+  const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=name+'_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+(function init(){
+  if(API){
+    document.getElementById('apiInput').value=API;
+    nav(document.querySelector('[data-view=events]'));
+  } else {
+    nav(document.querySelector('[data-view=settings]'));
+  }
+  resetBuilder();
+  setInterval(()=>{
+    if(currentView==='dashboard'&&currentEvent) loadDashboard();
+    if(currentView==='attendees'&&currentEvent) loadAttendees();
+  },30000);
+})();
+</script>
+</body>
+</html>
